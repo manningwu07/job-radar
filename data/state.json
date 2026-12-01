@@ -1764,6 +1764,13 @@
       "location": "Pittsburgh, PA",
       "role": "Software Engineer Intern/Co-op"
     },
+    "4006da43c5e55a4a": {
+      "apply_url": "https://jobs.ashbyhq.com/netic/4fdf0ad2-7cc7-465d-8045-80adf42e90f1/application?embed=true",
+      "company": "Netic",
+      "first_seen": "2026-11-30",
+      "location": "SF",
+      "role": "Software Engineer Intern"
+    },
     "4033479db8480f32": {
       "apply_url": "https://bah.wd1.myworkdayjobs.com/bah_jobs/job/Fayetteville-NC/University---Summer-2027--Software-Engineer-Intern_R0249225",
       "company": "Booz Allen",
@@ -2710,7 +2717,7 @@
       "role": "Audio & Sensor Software Engineer Intern - Vehicle Engineering"
     },
     "5f520806bc266b41": {
-      "apply_url": "https://cibc.wd3.myworkdayjobs.com/campus/job/Chicago-IL/XMLNAME-2027-Summer-Intern---Software-Engineering_2618322",
+      "apply_url": "https://cibc.wd3.myworkdayjobs.com/campus/job/Chicago-IL/XMLNAME-2027-UIUC-City-Scholar_2620135",
       "company": "CIBC",
       "first_seen": "2026-09-30",
       "location": "Chicago, IL",
@@ -2883,6 +2890,20 @@
       "first_seen": "2026-11-06",
       "location": "Menlo Park, CA",
       "role": "Research Scientist Intern - Robotics Foundation Models - Agentic RL"
+    },
+    "65de77129db9be1c": {
+      "apply_url": "https://www.metacareers.com/jobs/1454731929468335",
+      "company": "Meta",
+      "first_seen": "2026-11-30",
+      "location": "Redmond, WA",
+      "role": "Research Scientist Intern - Optical Metrology"
+    },
+    "660cee29b74a7ba1": {
+      "apply_url": "https://job-boards.greenhouse.io/gusto/jobs/8415853",
+      "company": "Gusto",
+      "first_seen": "2026-11-30",
+      "location": "SF; NYC",
+      "role": "Software Engineer Intern"
     },
     "662835e06d153702": {
       "apply_url": "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite/job/US-CA-Santa-Clara/NVIDIA-2027-Ignite-Internships--Software-Engineering_JR2026958",
@@ -3114,6 +3135,13 @@
       "first_seen": "2026-09-30",
       "location": "Austin, TX; Cary, NC",
       "role": "Software Engineer Intern"
+    },
+    "6c4afaa816fb62ec": {
+      "apply_url": "https://amazon.jobs/en/jobs/10617199/software-dev-engineer-intern",
+      "company": "Amazon",
+      "first_seen": "2026-11-30",
+      "location": "San Jose, CA",
+      "role": "Software Developer Engineer Intern"
     },
     "6c4c7475db4513eb": {
       "apply_url": "https://jobs.ashbyhq.com/Etched/aa17bfa2-2922-4aa7-820d-76064f2551a8",
@@ -3618,6 +3646,13 @@
       "first_seen": "2026-09-30",
       "location": "Manassas, VA",
       "role": "Software Engineer Intern"
+    },
+    "7da602d0f3de852a": {
+      "apply_url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-MA-TEWKSBURY-TB3--50-Apple-Hill-Dr--CONCORD-BLDG-Tewksbury-Tb3-300-Concord/Software-Development-Intern--Summer-2027-_01890492",
+      "company": "RTX",
+      "first_seen": "2026-11-30",
+      "location": "Tewksbury, MA",
+      "role": "Software Developer Intern"
     },
     "7dc15ab6e87c8c98": {
       "apply_url": "https://ats.rippling.com/apexanalytix-careers/jobs/40e4727d-e132-4de0-89ba-b4fdbd5860a7",
@@ -4809,6 +4844,13 @@
       "location": "SF; Remote in USA",
       "role": "Anthropic Fellows Program - ML Systems & Performance"
     },
+    "a8247c73e4bb954a": {
+      "apply_url": "https://jobs.ashbyhq.com/Blacksmith/0536033c-4e6a-4aa5-8418-d412a4ae6374/application?embed=true",
+      "company": "Blacksmith",
+      "first_seen": "2026-11-30",
+      "location": "NYC",
+      "role": "Software Engineer Intern"
+    },
     "a8e3b686ad7d48fd": {
       "apply_url": "https://jobs.lever.co/tri/4f1efb39-385b-4ff9-8e82-1459a6b22628/apply",
       "company": "Toyota Research Institute",
@@ -4946,7 +4988,7 @@
       "apply_url": "https://www.metacareers.com/jobs/2432079507324778",
       "company": "Meta",
       "first_seen": "2026-10-23",
-      "location": "Menlo Park, CA; Sunnyvale, CA",
+      "location": "Menlo Park, CA; Sunnyvale, CA; NYC",
       "role": "Research Scientist Intern - AI Core Machine Learning"
     },
     "af10bc5b08934749": {
@@ -5424,6 +5466,13 @@
       "first_seen": "2026-11-13",
       "location": "Redmond, WA",
       "role": "Research Scientist Intern - Diffractive Optics"
+    },
+    "c00361d42d61f9c5": {
+      "apply_url": "https://www.metacareers.com/jobs/4748097332169551",
+      "company": "Meta",
+      "first_seen": "2026-11-30",
+      "location": "Menlo Park, CA; NYC",
+      "role": "Research Scientist Intern - Multimodal Agentic Post-Training"
     },
     "c07b4a8ab97e01e2": {
       "apply_url": "https://salesforce.wd12.myworkdayjobs.com/en-US/External_Career_Site/job/India---Bangalore/Summer-2027-Intern---Software-Engineer_JR337715",
@@ -6511,7 +6560,7 @@
       "role": "AI Developer Technology Intern, Robotics - 2027"
     },
     "e8d06f6aabe70457": {
-      "apply_url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-CA-EL-SEGUNDO-E04--2006-E-El-Segundo-Blvd--BLDG-E04/XMLNAME-2027-Summer-Intern---Software-Engineering---Onsite_01885225",
+      "apply_url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-CA-EL-SEGUNDO-R01--2000-E-Imperial-Hwy--BLDG-R01/Software-Engineering-Intern--Summer-2027-_01890927",
       "company": "RTX",
       "first_seen": "2026-09-30",
       "location": "El Segundo, CA",
@@ -6700,7 +6749,7 @@
       "role": "Machine Learning Engineer Intern"
     },
     "f18332de81c744c7": {
-      "apply_url": "https://hp.wd5.myworkdayjobs.com/externalcareersite/job/San-Francisco-California-United-States-of-America/Software-Engineering-Intern--AIML-Platform---HP-IQ_UNI4800-1",
+      "apply_url": "https://hp.wd5.myworkdayjobs.com/EXTEU-AC-CareerSite/job/San-Francisco-California-United-States-of-America/Software-Engineering-Intern--AIML-Platform---HP-IQ_UNI4800",
       "company": "HP",
       "first_seen": "2026-11-03",
       "location": "SF",
@@ -6866,6 +6915,13 @@
       "first_seen": "2026-10-23",
       "location": "Spring House, PA",
       "role": "Laboratory Automation Systems Intern"
+    },
+    "f7e6046caa087287": {
+      "apply_url": "https://ibqbjb.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/Honeywell/job/158336",
+      "company": "Honeywell",
+      "first_seen": "2026-11-30",
+      "location": "Des Moines, IA",
+      "role": "Software Engineer Intern"
     },
     "f80f94c6e0907147": {
       "apply_url": "https://careers-ice.icims.com/jobs/14105/job?mobile=true&needsRedirect=false",
