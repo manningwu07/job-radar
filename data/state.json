@@ -1,5 +1,12 @@
 {
   "jobs": {
+    "0044c9ab07adb988": {
+      "apply_url": "https://www.tesla.com/careers/search/job/291577",
+      "company": "Tesla",
+      "first_seen": "2026-12-08",
+      "location": "Fremont, CA; Palo Alto, CA; California",
+      "role": "Software Engineer Intern - Engineering Automation Software Engineer - Vehicle Engineering"
+    },
     "00a72fbe3b309003": {
       "apply_url": "https://job-boards.greenhouse.io/hpiq/jobs/6114890004",
       "company": "HP IQ",
@@ -13,6 +20,13 @@
       "first_seen": "2026-09-30",
       "location": "San Jose, CA",
       "role": "Software Engineer Intern - Ads Measurement Signal and Privacy"
+    },
+    "016fe0b75a63dd42": {
+      "apply_url": "https://bostonscientific.eightfold.ai/careers/job/563602813542891",
+      "company": "Boston Scientific",
+      "first_seen": "2026-12-08",
+      "location": "Arden Hills, MN",
+      "role": "Software Engineer Intern"
     },
     "01898698249ec2dc": {
       "apply_url": "https://jobs.ashbyhq.com/horizon3ai/818f854b-f212-4817-8227-3b9e654d39a2/application?embed=true",
@@ -3318,6 +3332,13 @@
       "location": "LA",
       "role": "Software Engineer Intern - Multiple Teams"
     },
+    "6e86591651519f85": {
+      "apply_url": "https://jobs.lever.co/dodmg/c83a4640-9804-4c03-9964-f148665318c4/apply",
+      "company": "HRL Laboratories",
+      "first_seen": "2026-12-08",
+      "location": "Malibu, CA",
+      "role": "GNC Embedded Software Engineer Intern Co-op"
+    },
     "6eb950b8483eca95": {
       "apply_url": "https://careers.datadoghq.com/detail/8052118/?gh_jid=8052118",
       "company": "Datadog",
@@ -4263,6 +4284,13 @@
       "location": "Urbandale, IA",
       "role": "Software Developer Intern - Java"
     },
+    "8e2df2b481df4792": {
+      "apply_url": "https://jobs.ashbyhq.com/scout-ai/58cb9e6d-c026-4318-8f0f-4f34ca159292/application?embed=true",
+      "company": "Scout AI",
+      "first_seen": "2026-12-08",
+      "location": "Sunnyvale, CA",
+      "role": "Embedded Software Engineer Intern"
+    },
     "8e33c4faae3e57e3": {
       "apply_url": "https://boards.greenhouse.io/andurilindustries/jobs/5162263007?gh_jid=5162263007",
       "company": "Anduril",
@@ -4641,6 +4669,13 @@
       "location": "Orrville, OH",
       "role": "Sensory and Products Research Intern - Summer 2027"
     },
+    "9b01d25d3ec768c1": {
+      "apply_url": "https://job-boards.greenhouse.io/samsungsemiconductor/jobs/8227801003",
+      "company": "Samsung",
+      "first_seen": "2026-12-08",
+      "location": "San Jose, CA",
+      "role": "Generative AI Software Engineer Intern"
+    },
     "9b05c47214745143": {
       "apply_url": "https://careers.amd.com/careers-home/jobs/90891",
       "company": "AMD",
@@ -4696,6 +4731,13 @@
       "first_seen": "2026-09-30",
       "location": "Niskayuna, NY",
       "role": "Software Development Intern"
+    },
+    "9cf5dd5a41c4a9d6": {
+      "apply_url": "https://jobs.ashbyhq.com/absci/aa2f2821-3aac-473f-8a69-bc29aef8c4f7/application?embed=true",
+      "company": "Absci",
+      "first_seen": "2026-12-08",
+      "location": "NYC",
+      "role": "AI Research Intern - Antibody Design"
     },
     "9d5b57921c8f3a04": {
       "apply_url": "https://www.tesla.com/careers/search/job/281271",
@@ -5248,6 +5290,13 @@
       "company": "Crusoe",
       "first_seen": "2026-10-21",
       "location": "SF",
+      "role": "Software Engineer Intern"
+    },
+    "b2ec14f19f9ae8c1": {
+      "apply_url": "https://job-boards.greenhouse.io/mercury/jobs/6284031004",
+      "company": "Mercury",
+      "first_seen": "2026-12-08",
+      "location": "SF; NYC",
       "role": "Software Engineer Intern"
     },
     "b388a062cc43b3db": {
@@ -6735,10 +6784,10 @@
       "role": "AI Developer Technology Intern, Robotics - 2027"
     },
     "e8d06f6aabe70457": {
-      "apply_url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-CA-EL-SEGUNDO-R01--2000-E-Imperial-Hwy--BLDG-R01/Software-Engineering-Intern--Summer-2027-_01890927",
+      "apply_url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-IA-CEDAR-RAPIDS-143--855-35Th-St-NE--BLDG-143/Software-Engineering-Intern--Summer-2027-_01888055",
       "company": "RTX",
       "first_seen": "2026-09-30",
-      "location": "El Segundo, CA",
+      "location": "Cedar Rapids, IA",
       "role": "Software Engineer Intern"
     },
     "e8fc7b34900bff78": {
@@ -6880,6 +6929,13 @@
       "first_seen": "2026-07-27",
       "location": "Chicago, IL",
       "role": "Platform Engineer Intern"
+    },
+    "ee3a0e0bc19c4e81": {
+      "apply_url": "https://job-boards.greenhouse.io/smartsheetjobads/jobs/8464329",
+      "company": "Smartsheet",
+      "first_seen": "2026-12-08",
+      "location": "Bellevue, WA",
+      "role": "Software Engineering Intern - Knowledge Graph Team"
     },
     "efa496a797b4b57c": {
       "apply_url": "https://sbdinc.wd1.myworkdayjobs.com/en-US/Stanley_Black_Decker_Career_Site/job/Towson-MD-United-States/Embedded-Engineering-Summer-Intern-2027_REQ-1000052019",
