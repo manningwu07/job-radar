@@ -91,7 +91,6 @@ class Job:
     careers_url: str
     platform: Platform
     status: str = DEFAULT_STATUS
-    season: Season | None = None
     terms: tuple[str, ...] = ()
     degrees: tuple[str, ...] = ()
     hourly_pay_min: float | None = None

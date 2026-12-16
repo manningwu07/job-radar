@@ -78,7 +78,7 @@ def test_company_pay_rule_keeps_prominent_employers_or_verified_30_dollars(
         company=company, role="Software Engineer Intern", location="Austin, TX",
         remote=False, posted_at=None, found_at=date(2026, 9, 30), source=Source.POOL,
         apply_url="https://example.com/jobs/1", careers_url="", platform=Platform.OTHER,
-        hourly_pay_min=hourly_min,
+        terms=("Fall 2027",), hourly_pay_min=hourly_min,
     )
     assert is_relevant(job) is expected
     assert not is_relevant(replace(job, role="Senior Software Engineer"))

@@ -4,9 +4,10 @@ from datetime import date, timedelta
 
 import pytest
 
-from radar.models import Job, Platform, Season, Source, join_locations
+from radar.models import Job, Platform, Source, join_locations
 from radar.triage import (
     MAX_POSTING_AGE_DAYS,
+    TARGET_TERM,
     Country,
     GeoTier,
     RoleCategory,
@@ -16,12 +17,12 @@ from radar.triage import (
     merge_duplicates,
     sort_key,
     split_locations,
-    target_summer_year,
     triage,
 )
 
 TODAY = date(2026, 7, 27)
-TARGET_YEAR = target_summer_year(TODAY)
+TARGET_YEAR = TARGET_TERM[1]
+TARGET_LABELS = (f"Fall {TARGET_YEAR}",)
 PAST_YEAR = TARGET_YEAR - 1
 NEWEST_ALLOWED = TODAY - timedelta(days=MAX_POSTING_AGE_DAYS)
 STALE = NEWEST_ALLOWED - timedelta(days=1)
@@ -38,7 +39,7 @@ def make_job(
     found_at: date = TODAY,
     source: Source = Source.POOL,
     platform: Platform = Platform.GREENHOUSE,
-    season: Season | None = None,
+    terms: tuple[str, ...] = TARGET_LABELS,
     hourly_pay_min: float | None = 30.0,
 ) -> Job:
     return Job(
@@ -52,7 +53,7 @@ def make_job(
         apply_url=apply_url,
         careers_url="https://example.com/careers",
         platform=platform,
-        season=season,
+        terms=terms,
         hourly_pay_min=hourly_pay_min,
     )
 
@@ -328,9 +329,9 @@ def test_accepts_undergraduate_eligible_internships(role: str) -> None:
     assert is_relevant(make_job(role))
 
 
-def test_accepts_target_season_and_unstated_season() -> None:
-    assert is_relevant(make_job(f"Software Engineering Intern, Summer {TARGET_YEAR}"))
-    assert is_relevant(make_job(f"{TARGET_YEAR} Summer Software Engineering Intern"))
+def test_accepts_target_term_from_title_or_feed_label() -> None:
+    assert is_relevant(make_job(f"Software Engineering Intern, Fall {TARGET_YEAR}", terms=()))
+    assert is_relevant(make_job(f"{TARGET_YEAR} Fall Software Engineering Intern"))
     assert is_relevant(make_job("Software Engineering Intern"))
 
 
@@ -347,19 +348,18 @@ def test_rejects_past_seasons(role_template: str) -> None:
     assert not is_relevant(make_job(role_template.format(year=PAST_YEAR)))
 
 
-def test_accepts_spring_internship_of_target_year() -> None:
-    assert is_relevant(make_job(f"Software Engineering Intern, Spring {TARGET_YEAR}"))
+@pytest.mark.parametrize("season", ["Spring", "Summer", "Winter"])
+def test_rejects_title_naming_only_another_term(season: str) -> None:
+    assert not is_relevant(make_job(f"Software Engineering Intern, {season} {TARGET_YEAR}"))
+
+
+def test_accepts_title_naming_the_target_alongside_another_term() -> None:
+    assert is_relevant(make_job(f"Software Engineer Co-op - Summer & Fall {TARGET_YEAR}"))
 
 
 @pytest.mark.parametrize("role_term", ["Co-op", "Coop"])
-def test_accepts_spring_coop_of_target_year(role_term: str) -> None:
-    role: str = f"Software Engineering {role_term}, Spring {TARGET_YEAR}"
-    assert is_relevant(make_job(role, season=Season.SPRING))
-
-
-def test_rejects_fall_coop_of_target_year() -> None:
-    role: str = f"Software Engineering Co-op, Fall {TARGET_YEAR}"
-    assert not is_relevant(make_job(role, season=Season.FALL))
+def test_accepts_fall_coop_of_target_year(role_term: str) -> None:
+    assert is_relevant(make_job(f"Software Engineering {role_term}, Fall {TARGET_YEAR}"))
 
 
 @pytest.mark.parametrize("separator", [" ", ", ", "-", "_", " '"])
@@ -387,8 +387,9 @@ def test_accepts_target_season_stated_only_in_the_url_slug() -> None:
         company="Google",
         apply_url=(
             "https://www.google.com/about/careers/applications/jobs/results/"
-            f"85564713261245126-software-engineering-intern-bs-summer-{TARGET_YEAR}"
+            f"85564713261245126-software-engineering-intern-bs-fall-{TARGET_YEAR}"
         ),
+        terms=(),
     )
     assert is_relevant(summer_req)
 
@@ -410,51 +411,30 @@ def test_accepts_academic_year_range_ending_at_the_target_year() -> None:
     assert is_relevant(make_job(f"{PAST_YEAR}-{TARGET_YEAR} Software Engineering Internship"))
 
 
-@pytest.mark.parametrize("season", [Season.FALL, Season.WINTER])
-def test_rejects_fall_and_winter_season_fields(season: Season) -> None:
-    fall_req = make_job(
-        "Software Engineer Intern, Service Engineering",
-        company="Tesla",
-        season=season,
-    )
-    assert not is_relevant(fall_req)
+@pytest.mark.parametrize(
+    "terms",
+    [(), ("N/A",), ("Summer 2027",), ("Spring 2027",), ("Winter 2027",), ("Fall 2026",)],
+)
+def test_rejects_feed_labels_without_the_target_term(terms: tuple[str, ...]) -> None:
+    assert not is_relevant(make_job("Software Engineering Intern", terms=terms))
 
 
-def test_accepts_summer_season_field() -> None:
-    assert is_relevant(make_job("Software Engineering Intern", season=Season.SUMMER))
+def test_accepts_feed_labels_that_include_the_target_term() -> None:
+    terms: tuple[str, ...] = ("Summer 2027", "Fall 2027")
+    assert is_relevant(make_job("Software Engineering Intern", terms=terms))
 
 
-def test_accepts_spring_season_field() -> None:
-    assert is_relevant(make_job("Software Engineering Intern", season=Season.SPRING))
-
-
-def test_accepts_unstated_season_field() -> None:
-    assert is_relevant(make_job("Software Engineering Intern", season=None))
-
-
-def test_season_field_rejects_even_when_title_and_url_say_target_summer() -> None:
-    contradictory = make_job(
-        f"Software Engineering Intern, Summer {TARGET_YEAR}",
-        season=Season.FALL,
-        apply_url=f"https://boards.example.com/job/swe-intern-summer-{TARGET_YEAR}",
-    )
+def test_title_naming_another_term_rejects_despite_a_target_label() -> None:
+    contradictory = make_job(f"Software Engineering Intern, Summer {TARGET_YEAR}")
     assert not is_relevant(contradictory)
 
 
-def test_url_slug_rejects_even_when_the_season_field_says_summer() -> None:
+def test_url_slug_rejects_even_when_the_feed_label_says_target() -> None:
     contradictory = make_job(
         "Software Engineering Intern",
-        season=Season.SUMMER,
         apply_url=f"https://boards.example.com/job/swe-intern-fall-{PAST_YEAR}-266119",
     )
     assert not is_relevant(contradictory)
-
-
-def test_target_summer_year_rolls_over_in_june() -> None:
-    assert target_summer_year(date(2026, 5, 31)) == 2026
-    assert target_summer_year(date(2026, 6, 1)) == 2027
-    assert target_summer_year(date(2026, 7, 27)) == 2027
-    assert target_summer_year(date(2027, 1, 15)) == 2027
 
 
 def test_categorize_prefers_ai_automation_then_ml_then_swe() -> None:
@@ -651,14 +631,6 @@ def test_merge_prefers_the_shorter_host_form_for_the_same_requisition() -> None:
     )
     assert merge_duplicates([long_host, short_host]).apply_url == short_host.apply_url
     assert merge_duplicates([short_host, long_host]).apply_url == short_host.apply_url
-
-
-def test_merge_keeps_a_stated_season_over_an_unstated_one() -> None:
-    unstated = make_job("Software Engineering Intern", season=None)
-    stated = make_job("Software Engineering Intern", season=Season.SUMMER)
-    assert merge_duplicates([unstated, stated]).season is Season.SUMMER
-    assert merge_duplicates([stated, unstated]).season is Season.SUMMER
-    assert merge_duplicates([unstated, unstated]).season is None
 
 
 def test_merge_takes_every_url_bound_field_from_one_record() -> None:

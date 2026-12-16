@@ -211,7 +211,7 @@ def test_scopes_are_minimal():
 
 
 def test_worksheet_title_is_a_module_constant():
-    assert sheet.WORKSHEET_TITLE == "Job Radar"
+    assert sheet.WORKSHEET_TITLE == "Fall 2027 Co-ops"
 
 
 def test_open_writes_headers_on_empty_sheet(monkeypatch):

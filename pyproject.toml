@@ -1,7 +1,7 @@
 [project]
 name = "job-radar"
 version = "0.1.0"
-description = "Scheduled scan of a pooled Summer 2027 internship feed into Google Sheets."
+description = "Scheduled scan of a pooled internship feed for Fall 2027 co-ops into Google Sheets."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from radar.models import Job, Platform, Season, Source
+from radar.models import Job, Platform, Source
 from radar.sources import (
     MAX_FEED_AGE_DAYS,
     SourceError,
@@ -105,12 +105,9 @@ def test_pool_skips_inactive_and_joins_locations() -> None:
     assert palantir_job.platform is Platform.LEVER
     etched_job = next(job for job in jobs if job.company == "Etched")
     assert etched_job.platform is Platform.ASHBY
-    seasons_by_role = {job.role: job.season for job in jobs}
-    assert seasons_by_role["Software Engineering Intern"] is Season.SUMMER
-    assert seasons_by_role["Supercomputing Intern"] is Season.SPRING
 
 
-def test_pool_parses_season_from_terms() -> None:
+def test_pool_keeps_term_labels() -> None:
     payload = _fixture("simplify.json")
     assert isinstance(payload, list)
     etched_posting = next(
@@ -118,13 +115,12 @@ def test_pool_parses_season_from_terms() -> None:
         for posting in payload
         if isinstance(posting, dict) and posting.get("company_name") == "Etched"
     )
-    etched_posting.pop("season")
     etched_posting["terms"] = ["Spring 2027"]
 
     jobs: list[Job] = fetch_pool(FakeSession(payload), FOUND_AT)
     etched_job = next(job for job in jobs if job.company == "Etched")
 
-    assert etched_job.season is Season.SPRING
+    assert etched_job.terms == ("Spring 2027",)
 
 
 def test_pool_keeps_coop_titles_without_the_word_intern() -> None:
@@ -138,7 +134,7 @@ def test_pool_keeps_coop_titles_without_the_word_intern() -> None:
             "date_posted": 1784878468,
             "is_visible": True,
             "locations": ["New York, NY"],
-            "season": "Spring",
+            "terms": ["Fall 2027"],
             "title": "Software Engineering Co-op",
             "url": "https://example.com/jobs/software-engineering-coop",
         }
@@ -201,9 +197,11 @@ def test_feed_freshness_uses_updates_even_when_postings_are_old() -> None:
         (["Summer 2026"], ["Bachelor's"], 0),
         (["Summer 2028"], ["Bachelor's"], 0),
         (["Summer 2027"], ["Master's", "PhD"], 0),
-        (["Summer 2027"], ["Bachelor's", "Master's"], 1),
-        (["Spring 2027"], [], 1),
-        (["N/A"], [], 1),
+        (["Fall 2027"], ["Master's", "PhD"], 0),
+        (["Fall 2027"], ["Bachelor's", "Master's"], 1),
+        (["Summer 2027", "Fall 2027"], [], 1),
+        (["Summer 2027"], [], 0),
+        (["N/A"], [], 0),
     ],
 )
 def test_pool_metadata_filters_eligibility_when_title_is_generic(

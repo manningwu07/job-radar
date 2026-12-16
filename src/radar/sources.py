@@ -11,7 +11,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util import Retry
 
-from radar.models import Job, Platform, Season, Source, join_locations, normalize
+from radar.models import Job, Platform, Source, join_locations, normalize
 
 HTTP_TIMEOUT_SECONDS = 30
 HTTP_RETRY_TOTAL = 3
@@ -71,7 +71,6 @@ class PoolPosting(TypedDict, total=False):
     date_updated: int
     degrees: list[str]
     terms: list[str]
-    season: str
     active: bool
     url: str
     is_visible: bool
@@ -87,7 +86,6 @@ class _JobFields:
     apply_url: str
     careers_url: str
     platform: Platform
-    season: Season | None
     terms: tuple[str, ...]
     degrees: tuple[str, ...]
 
@@ -126,31 +124,6 @@ def platform_from_application_url(apply_url: str) -> Platform:
     return Platform.OTHER
 
 
-def _parse_season_label(label: str) -> Season | None:
-    words: set[str] = set(re.findall(r"[a-z]+", label.casefold()))
-    matches: list[Season] = [
-        season for season in Season if season.value.casefold() in words
-    ]
-    if len(matches) != 1:
-        return None
-    return matches[0]
-
-
-def _posting_season(posting: PoolPosting) -> Season | None:
-    labels: list[str] = list(posting.get("terms", []))
-    stated_season: str | None = posting.get("season")
-    if stated_season:
-        labels.append(stated_season)
-    recognized_seasons: set[Season] = {
-        parsed_season
-        for label in labels
-        if (parsed_season := _parse_season_label(label)) is not None
-    }
-    if len(recognized_seasons) != 1:
-        return None
-    return next(iter(recognized_seasons))
-
-
 def _is_remote(*posting_text: str) -> bool:
     return REMOTE_PATTERN.search(" ".join(posting_text)) is not None
 
@@ -168,7 +141,6 @@ def _build_job(fields: _JobFields, locations: Sequence[str]) -> Job:
         apply_url=fields.apply_url,
         careers_url=fields.careers_url,
         platform=fields.platform,
-        season=fields.season,
         terms=fields.terms,
         degrees=fields.degrees,
     )
@@ -184,7 +156,6 @@ def _pool_job(posting: PoolPosting, found_at: date) -> Job:
         apply_url=apply_url,
         careers_url=posting.get("company_url", ""),
         platform=platform_from_application_url(apply_url),
-        season=_posting_season(posting),
         terms=tuple(posting.get("terms", [])),
         degrees=tuple(posting.get("degrees", [])),
     )
@@ -192,7 +163,7 @@ def _pool_job(posting: PoolPosting, found_at: date) -> Job:
 
 
 def fetch_pool(session: requests.Session, found_at: date) -> list[Job]:
-    """Fetch active visible internship listings from the pooled feed."""
+    """Fetch active visible listings from the pooled feed."""
     response: requests.Response = session.get(POOL_URL, timeout=HTTP_TIMEOUT_SECONDS)
     response.raise_for_status()
     payload: object = response.json()

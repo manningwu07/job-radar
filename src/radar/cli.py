@@ -23,7 +23,7 @@ from radar.triage import triage
 logger = logging.getLogger(__name__)
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
-DEFAULT_STATE_PATH = Path("data/state.json")
+DEFAULT_STATE_PATH = Path("data/state-fall-2027.json")
 LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 
 ENV_SHEET_ID = "JOB_RADAR_SHEET_ID"
@@ -53,7 +53,7 @@ class AppendPlan(NamedTuple):
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="job-radar",
-        description="Collect Summer internship postings, track them in a sheet, and email a digest.",
+        description="Collect Fall 2027 co-op postings, track them in a sheet, and email a digest.",
     )
     parser.add_argument(
         "--dry-run",

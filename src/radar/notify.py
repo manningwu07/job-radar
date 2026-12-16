@@ -96,7 +96,7 @@ def _subject(digest: str) -> str:
     if match is None:
         return SUBJECT_NO_JOBS
     count = int(match.group(1))
-    return SUBJECT_WITH_COUNT % (count, _plural(count, "internship", "internships"))
+    return SUBJECT_WITH_COUNT % (count, _plural(count, "co-op", "co-ops"))
 
 
 def send_email(digest: str, smtp_user: str, smtp_password: str, recipient: str) -> None:

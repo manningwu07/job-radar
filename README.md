@@ -1,8 +1,8 @@
 # job-radar
 
-job-radar scans a broad Summer 2027 internship pool three times a day, filters for relevant software engineering roles, and appends unseen applications to Google Sheets. It reads employer postings to check pay at smaller companies.
+job-radar scans a broad internship pool three times a day, filters for relevant Fall 2027 software engineering co-ops, and appends unseen applications to Google Sheets. It reads employer postings to check pay at smaller companies.
 
-The source is [SimplifyJobs/Summer2027-Internships](https://github.com/SimplifyJobs/Summer2027-Internships). A feed with no listing updates in 14 days fails the scan, even if its HTTP response succeeds.
+The source is [SimplifyJobs/Summer2027-Internships](https://github.com/SimplifyJobs/Summer2027-Internships). Despite its name, the feed also carries off-season terms such as Fall 2027. A feed with no listing updates in 14 days fails the scan, even if its HTTP response succeeds.
 
 The pooled feed contains applications across Greenhouse, Lever, Ashby, SmartRecruiters, Workday, and company career sites. job-radar identifies the application platform from each URL and writes it to the `Platform` column.
 
@@ -14,11 +14,11 @@ pooled feed -> normalize -> employer pay checks -> filter and rank -> dedupe sta
 
 The cron runs at 09:00, 13:00, and 17:00 Pacific during daylight saving time. GitHub Actions uses UTC, so the runs occur one hour earlier locally during standard time.
 
-One failed pool fetch fails the run before touching the sheet or state. Sheet writes happen before `data/state.json` changes, so a failed sheet write gets retried on the next run.
+One failed pool fetch fails the run before touching the sheet or state. Sheet writes happen before `data/state-fall-2027.json` changes, so a failed sheet write gets retried on the next run.
 
-The sheet determines which rows are missing. A job recorded in state but absent from `Job Radar` gets restored on the next scan if it still passes the filter.
+The sheet determines which rows are missing. A job recorded in state but absent from `Fall 2027 Co-ops` gets restored on the next scan if it still passes the filter.
 
-Every successful scan sorts complete `Job Radar` rows by Posting Date, newest first. Undated jobs appear last. The header stays in row 1, and statuses move with their jobs.
+Every successful scan sorts complete `Fall 2027 Co-ops` rows by Posting Date, newest first. Undated jobs appear last. The header stays in row 1, and statuses move with their jobs.
 
 ## Local use
 
@@ -43,7 +43,7 @@ task dry-run
 5. Share the spreadsheet with the service account's `client_email` as an editor.
 6. Copy the spreadsheet ID from the URL segment between `/d/` and `/edit`.
 
-The pipeline owns a worksheet named `Job Radar`. It creates that tab if needed and leaves other tabs untouched. It writes the header only when the owned tab is empty. A nonempty mismatched header fails loudly instead of overwriting data.
+The pipeline owns a worksheet named `Fall 2027 Co-ops`. It creates that tab if needed and leaves other tabs untouched. It writes the header only when the owned tab is empty. A nonempty mismatched header fails loudly instead of overwriting data.
 
 Set these GitHub Actions secrets:
 
@@ -89,10 +89,10 @@ title does not need to contain `intern`, `internship`, or `co-op`. It must:
 - match software engineering, machine learning, infrastructure, distributed systems, platform, robotics software, or research engineering;
 - target undergraduate candidates or leave degree level unstated;
 - include a US location, remote eligibility, or an unqualified location;
-- target Spring or Summer 2027, or leave the term unstated;
+- state Fall 2027 in the feed's term labels, the title, or the apply URL, and name no other term in the title;
 - be no more than 30 days old when a posting date exists.
 
-The filter also reads the feed's term years and degree requirements. A generic title cannot hide a Summer 2026 term or a graduate-only requirement.
+The filter also reads the feed's term years and degree requirements. A generic title cannot hide a missing Fall 2027 term or a graduate-only requirement. Unlabeled postings are excluded, since the feed leaves most Summer postings unlabeled.
 
 Product management, analytics, IT support, QA, quantitative research, senior roles, graduate-only roles, and narrow frontend, mobile, or security roles are excluded.
 
@@ -104,9 +104,11 @@ Among eligible jobs, the ranking is company-neutral. It orders by role category,
 
 ## Dedupe and state
 
+The Summer 2027 search ended on December 16, 2026. Its rows stay in the `Job Radar` tab and its seen keys stay in `data/state.json`; the scan no longer touches either. The Fall tab and state start empty, so a Fall posting titled like an earlier Summer one is not mistaken for already seen.
+
 The identity key is normalized company plus normalized role. Location and URL do not affect identity, which merges multi-city copies and lets a moved application update its existing row.
 
-`data/state.json` records seen keys and application URLs. The scheduled workflow commits that file after a successful sheet update. Missing sheet rows are restored without clearing state. Existing rows keep their status.
+`data/state-fall-2027.json` records seen keys and application URLs. The scheduled workflow commits that file after a successful sheet update. Missing sheet rows are restored without clearing state. Existing rows keep their status.
 
 ## Commands
 

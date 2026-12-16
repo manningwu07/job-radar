@@ -48,12 +48,12 @@ jobs:
       # cannot loop back into another scan.
       - name: Commit updated state
         run: |
-          if git diff --quiet -- data/state.json; then
-            echo "data/state.json unchanged, nothing to commit."
+          git add data/
+          if git diff --cached --quiet -- data/; then
+            echo "State unchanged, nothing to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/state.json
           git commit -m "chore(state): jobs seen at $(date -u +%Y-%m-%dT%H:%MZ)"
           git push

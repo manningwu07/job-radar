@@ -38,6 +38,7 @@ def make_job(
         apply_url=apply_url,
         careers_url="https://example.com/careers",
         platform=Platform.GREENHOUSE,
+        terms=("Fall 2027",),
     )
 
 

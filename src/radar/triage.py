@@ -5,7 +5,7 @@ Exports:
     GeoTier -- geographic preference.
     Country -- whether a location segment is somewhere the user can work.
     SortKey -- the ranking key `sort_key` returns.
-    target_summer_year -- the summer the user is currently recruiting for.
+    TARGET_TERM -- the co-op term the user is recruiting for.
     classify_location -- place one location segment as US, foreign or unrecognized.
     is_relevant -- level, degree, country, interest-area, freshness and season gate.
     merge_duplicates -- collapse records sharing a `Job.key` into one well-formed row.
@@ -469,8 +469,7 @@ SEASON_ALIASES = {
     "fall": Season.FALL,
     "autumn": Season.FALL,
 }
-TARGET_SEASON = Season.SUMMER
-SUMMER_CYCLE_ROLLOVER_MONTH = 6
+TARGET_TERM: tuple[Season, int] = (Season.FALL, 2027)
 CENTURY_OFFSET = 2000
 UNDATED_POSTING_RANK = (date.max - date.min).days + 1
 MAX_POSTING_AGE_DAYS: int = 30
@@ -539,17 +538,6 @@ _DATED_TERM_PATTERN = re.compile(
 )
 
 
-def target_summer_year(today: date) -> int:
-    """Return the summer the user is recruiting for.
-
-    The cycle rolls over once the current summer has begun, so a run in June 2026 or later
-    targets Summer 2027, while a run in January 2027 still targets Summer 2027.
-    """
-    if today.month >= SUMMER_CYCLE_ROLLOVER_MONTH:
-        return today.year + 1
-    return today.year
-
-
 def categorize(role: str) -> RoleCategory:
     """Return the highest-priority interest area the role title matches.
 
@@ -589,44 +577,30 @@ def _dated_terms(text: str) -> set[tuple[Season, int]]:
     }
 
 
-def _seasons_allow(seasons: set[Season]) -> bool:
-    allowed_seasons: set[Season] = {Season.SPRING, TARGET_SEASON}
-    return seasons <= allowed_seasons
-
-
-def _years_allow(years: set[int], dated: set[tuple[Season, int]], target_year: int) -> bool:
-    """A term dated before the target rejects; otherwise the latest year stated must qualify."""
-    if any(year < target_year for _, year in dated):
-        return False
-    return not years or max(years) >= target_year
-
-
 def _season_allows(job: Job) -> bool:
-    """Reject any stated term that is not the target Summer. An unstated term passes.
+    """Require the target term to be stated, and reject a title or URL naming another term.
 
-    Three signals are read and any one of them can reject: the role title, a season and
-    year embedded in the apply URL slug, and the `Job.season` field. The URL is searched
-    only for a season next to a year, because board slugs carry company names such as
-    `spring-health` and requisition numbers that look like years.
+    The feed's `terms` labels, the role title and a season next to a year in the apply URL
+    slug can each state the target term. An unstated term rejects, because the feed leaves
+    most Summer postings unlabeled. The URL is searched only for a season next to a year,
+    because board slugs carry company names such as `spring-health` and requisition numbers
+    that look like years.
     """
-    stated_terms: set[tuple[Season, int]] = {
+    target_season, target_year = TARGET_TERM
+    role: str = normalize(job.role)
+    dated: set[tuple[Season, int]] = _dated_terms(role) | _dated_terms(normalize(job.apply_url))
+    labeled: set[tuple[Season, int]] = {
         term for label in job.terms for term in _dated_terms(normalize(label))
     }
-    if stated_terms and not any(
-        season in {Season.SPRING, TARGET_SEASON}
-        and year == target_summer_year(job.found_at)
-        for season, year in stated_terms
-    ):
+    if TARGET_TERM not in labeled | dated:
         return False
-    role: str = normalize(job.role)
-    dated = _dated_terms(role) | _dated_terms(normalize(job.apply_url))
-    seasons = _stated_seasons(role) | {season for season, _ in dated}
-    if job.season is not None:
-        seasons.add(job.season)
-    if not _seasons_allow(seasons):
+    if any(year < target_year for _, year in dated):
         return False
-    years = _stated_years(role) | {year for _, year in dated}
-    return _years_allow(years, dated, target_summer_year(job.found_at))
+    title_seasons: set[Season] = _stated_seasons(role)
+    if title_seasons and target_season not in title_seasons:
+        return False
+    years: set[int] = _stated_years(role)
+    return not years or max(years) >= target_year
 
 
 def split_locations(location: str) -> list[str]:
@@ -733,7 +707,7 @@ def _is_fresh(posted_at: date | None, found_at: date) -> bool:
 
 
 def is_role_relevant(job: Job) -> bool:
-    """True for a fresh US undergraduate Spring or Summer pooled role in an interest area."""
+    """True for a fresh US undergraduate target-term pooled role in an interest area."""
     role = normalize(job.role)
     if categorize(role) is RoleCategory.OTHER:
         return False
@@ -843,10 +817,6 @@ def _latest_posting(jobs: Sequence[Job]) -> date | None:
     return max(dates)
 
 
-def _stated_season(jobs: Sequence[Job]) -> Season | None:
-    return next((job.season for job in jobs if job.season is not None), None)
-
-
 def merge_duplicates(jobs: Sequence[Job]) -> Job:
     """Collapse records that share a `Job.key` into one row carrying the richest values.
 
@@ -863,7 +833,6 @@ def merge_duplicates(jobs: Sequence[Job]) -> Job:
         location=join_locations(_merged_locations(jobs)),
         remote=any(job.remote for job in jobs),
         posted_at=_latest_posting(jobs),
-        season=_stated_season(jobs),
     )
 
 

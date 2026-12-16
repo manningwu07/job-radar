@@ -307,7 +307,7 @@ def test_send_email_builds_message_and_closes_connection(monkeypatch):
     assert smtp.timeout == notify.SMTP_TIMEOUT_SECONDS
     assert (smtp.login_user, smtp.login_password) == (SMTP_USER, SMTP_PASSWORD)
     assert smtp.closed
-    assert smtp.message["Subject"] == "job-radar: 12 new internships"
+    assert smtp.message["Subject"] == "job-radar: 12 new co-ops"
     assert smtp.message["To"] == RECIPIENT
     assert smtp.message["From"] == SMTP_USER
     assert smtp.message.get_content() == digest + "\n"
@@ -318,7 +318,7 @@ def test_send_email_subject_for_single_job(monkeypatch):
 
     notify.send_email(notify.render_digest(make_jobs(1), 0), SMTP_USER, SMTP_PASSWORD, RECIPIENT)
 
-    assert factory.instances[0].message["Subject"] == "job-radar: 1 new internship"
+    assert factory.instances[0].message["Subject"] == "job-radar: 1 new co-op"
 
 
 def test_send_email_subject_for_no_jobs(monkeypatch):
