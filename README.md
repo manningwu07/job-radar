@@ -89,7 +89,7 @@ title does not need to contain `intern`, `internship`, or `co-op`. It must:
 - match software engineering, machine learning, infrastructure, distributed systems, platform, robotics software, or research engineering;
 - target undergraduate candidates or leave degree level unstated;
 - include a US location, remote eligibility, or an unqualified location;
-- state Fall 2027 in the feed's term labels, the title, or the apply URL, and name no other term in the title;
+- state Fall 2027 in the feed's term labels, the title, or the apply URL, and name no other term in the title or URL;
 - be no more than 30 days old when a posting date exists.
 
 The filter also reads the feed's term years and degree requirements. A generic title cannot hide a missing Fall 2027 term or a graduate-only requirement. Unlabeled postings are excluded, since the feed leaves most Summer postings unlabeled.
@@ -104,7 +104,7 @@ Among eligible jobs, the ranking is company-neutral. It orders by role category,
 
 ## Dedupe and state
 
-The Summer 2027 search ended on December 16, 2026. Its rows stay in the `Job Radar` tab and its seen keys stay in `data/state.json`; the scan no longer touches either. The Fall tab and state start empty, so a Fall posting titled like an earlier Summer one is not mistaken for already seen.
+The Summer 2027 search ended on December 16, 2026. Its rows stay in the archived Summer spreadsheet's `Job Radar` tab, and its state file was deleted. The Fall tab and state start fresh, so a Fall posting titled like an earlier Summer one is not mistaken for already seen. On December 16, 2026, the Fall tab was seeded with every eligible Fall 2027 posting regardless of age.
 
 The identity key is normalized company plus normalized role. Location and URL do not affect identity, which merges multi-city copies and lets a moved application update its existing row.
 

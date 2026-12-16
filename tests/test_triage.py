@@ -429,6 +429,14 @@ def test_title_naming_another_term_rejects_despite_a_target_label() -> None:
     assert not is_relevant(contradictory)
 
 
+def test_url_slug_naming_only_another_term_rejects_despite_a_target_label() -> None:
+    summer_req = make_job(
+        "Software Engineer Intern",
+        apply_url=f"https://amazon.jobs/en/jobs/1/software-engineer-intern-summer-{TARGET_YEAR}",
+    )
+    assert not is_relevant(summer_req)
+
+
 def test_url_slug_rejects_even_when_the_feed_label_says_target() -> None:
     contradictory = make_job(
         "Software Engineering Intern",

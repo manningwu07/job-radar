@@ -596,8 +596,8 @@ def _season_allows(job: Job) -> bool:
         return False
     if any(year < target_year for _, year in dated):
         return False
-    title_seasons: set[Season] = _stated_seasons(role)
-    if title_seasons and target_season not in title_seasons:
+    named_seasons: set[Season] = _stated_seasons(role) | {season for season, _ in dated}
+    if named_seasons and target_season not in named_seasons:
         return False
     years: set[int] = _stated_years(role)
     return not years or max(years) >= target_year
