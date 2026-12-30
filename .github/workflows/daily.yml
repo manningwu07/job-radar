@@ -57,3 +57,23 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(state): jobs seen at $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
+
+      # Plain curl, so this still reports a run that failed before Python was set up.
+      # The job stays failed either way; without email secrets there is nobody to tell.
+      - name: Email the failure
+        if: failure()
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          NOTIFY_EMAIL: ${{ secrets.NOTIFY_EMAIL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$SMTP_USER" ] || [ -z "$SMTP_PASSWORD" ] || [ -z "$NOTIFY_EMAIL" ]; then
+            echo "Email is not configured, skipping."
+            exit 0
+          fi
+          printf 'From: %s\nTo: %s\nSubject: job-radar: scan failed\n\nLogs: %s\n' \
+            "$SMTP_USER" "$NOTIFY_EMAIL" "$RUN_URL" |
+            curl --silent --show-error --fail --max-time 30 --crlf \
+              --url smtps://smtp.gmail.com:465 --user "$SMTP_USER:$SMTP_PASSWORD" \
+              --mail-from "$SMTP_USER" --mail-rcpt "$NOTIFY_EMAIL" --upload-file -

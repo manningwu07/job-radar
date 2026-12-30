@@ -6,7 +6,6 @@ import pytest
 
 from radar.models import Job, Platform, Source, join_locations
 from radar.triage import (
-    MAX_POSTING_AGE_DAYS,
     TARGET_TERM,
     Country,
     GeoTier,
@@ -24,8 +23,6 @@ TODAY = date(2026, 7, 27)
 TARGET_YEAR = TARGET_TERM[1]
 TARGET_LABELS = (f"Fall {TARGET_YEAR}",)
 PAST_YEAR = TARGET_YEAR - 1
-NEWEST_ALLOWED = TODAY - timedelta(days=MAX_POSTING_AGE_DAYS)
-STALE = NEWEST_ALLOWED - timedelta(days=1)
 FRESH = TODAY - timedelta(days=1)
 
 
@@ -469,36 +466,10 @@ def test_accepts_undated_posting() -> None:
     assert is_relevant(make_job("Software Engineering Intern", posted_at=None))
 
 
-def test_accepts_posting_exactly_at_the_age_limit() -> None:
-    assert is_relevant(make_job("Software Engineering Intern", posted_at=NEWEST_ALLOWED))
-
-
-def test_rejects_posting_past_the_age_limit() -> None:
-    assert not is_relevant(make_job("Software Engineering Intern", posted_at=STALE))
-
-
-def test_rejects_year_old_posting() -> None:
-    stale_tesla = make_job(
-        "Software Engineer Intern, Update Systems",
-        company="Tesla",
-        location="Palo Alto, CA",
-        posted_at=TODAY - timedelta(days=346),
+def test_accepts_old_posting_the_feed_still_lists() -> None:
+    assert is_relevant(
+        make_job("Software Engineering Intern", posted_at=TODAY - timedelta(days=346))
     )
-    assert not is_relevant(stale_tesla)
-
-
-def test_age_limit_uses_found_at_not_the_wall_clock() -> None:
-    later_run = TODAY + timedelta(days=365)
-    revisited = make_job(
-        "Software Engineering Intern", posted_at=NEWEST_ALLOWED, found_at=later_run
-    )
-    assert not is_relevant(revisited)
-    still_fresh = make_job(
-        "Software Engineering Intern",
-        posted_at=later_run - timedelta(days=1),
-        found_at=later_run,
-    )
-    assert is_relevant(still_fresh)
 
 
 def palantir_city_reqs() -> list[Job]:
@@ -875,9 +846,3 @@ def test_software_engineering_outranks_research_engineering() -> None:
         posted_at=date(2026, 7, 26),
     )
     assert sort_key(software) < sort_key(research)
-
-
-@pytest.mark.parametrize(("age_days", "expected"), [(30, True), (31, False)])
-def test_posting_age_stops_at_thirty_days(age_days: int, expected: bool) -> None:
-    job: Job = make_job("Software Engineer Intern", posted_at=TODAY - timedelta(days=age_days))
-    assert is_relevant(job) is expected

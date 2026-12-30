@@ -7,7 +7,7 @@ Exports:
     SortKey -- the ranking key `sort_key` returns.
     TARGET_TERM -- the co-op term the user is recruiting for.
     classify_location -- place one location segment as US, foreign or unrecognized.
-    is_relevant -- level, degree, country, interest-area, freshness and season gate.
+    is_relevant -- level, degree, country, interest-area and season gate.
     merge_duplicates -- collapse records sharing a `Job.key` into one well-formed row.
     sort_key -- ascending ranking key.
     triage -- filter, merge duplicates, then sort.
@@ -472,7 +472,6 @@ SEASON_ALIASES = {
 TARGET_TERM: tuple[Season, int] = (Season.FALL, 2027)
 CENTURY_OFFSET = 2000
 UNDATED_POSTING_RANK = (date.max - date.min).days + 1
-MAX_POSTING_AGE_DAYS: int = 30
 TRUNCATION_MARKER_PATTERN = re.compile(r"^\+\d+ more$")
 SEGMENT_DELIMITER = LOCATION_SEPARATOR.strip()
 FIELD_DELIMITER = ","
@@ -699,15 +698,8 @@ def _is_rejected(role: str) -> bool:
     return _is_narrow_scope_only(role)
 
 
-def _is_fresh(posted_at: date | None, found_at: date) -> bool:
-    """Undated postings pass: most ATS titles carry no date, so dropping them guts results."""
-    if posted_at is None:
-        return True
-    return (found_at - posted_at).days <= MAX_POSTING_AGE_DAYS
-
-
 def is_role_relevant(job: Job) -> bool:
-    """True for a fresh US undergraduate target-term pooled role in an interest area."""
+    """True for a US undergraduate target-term pooled role in an interest area."""
     role = normalize(job.role)
     if categorize(role) is RoleCategory.OTHER:
         return False
@@ -718,8 +710,6 @@ def is_role_relevant(job: Job) -> bool:
     if job.degrees and _is_graduate_only(" ".join(job.degrees)):
         return False
     if not _is_us_eligible(job):
-        return False
-    if not _is_fresh(job.posted_at, job.found_at):
         return False
     return _season_allows(job)
 

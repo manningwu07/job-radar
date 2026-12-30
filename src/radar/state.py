@@ -12,6 +12,7 @@ import json
 import logging
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, fields
+from datetime import date
 from pathlib import Path
 from typing import NamedTuple
 
@@ -22,6 +23,7 @@ logger = logging.getLogger(__name__)
 STATE_VERSION = 1
 VERSION_FIELD = "version"
 JOBS_FIELD = "jobs"
+LAST_EMAILED_FIELD = "last_emailed"
 JSON_INDENT = 2
 
 
@@ -47,10 +49,16 @@ SEEN_JOB_FIELDS = tuple(field.name for field in fields(SeenJob))
 
 
 class Store:
-    """The set of postings seen by previous runs, keyed by `Job.key`."""
+    """The set of postings seen by previous runs, keyed by `Job.key`.
 
-    def __init__(self, jobs: dict[str, SeenJob] | None = None) -> None:
+    `last_emailed` is the Pacific date of the last delivered email, or None before the first.
+    """
+
+    def __init__(
+        self, jobs: dict[str, SeenJob] | None = None, last_emailed: date | None = None
+    ) -> None:
         self._jobs: dict[str, SeenJob] = jobs if jobs is not None else {}
+        self.last_emailed: date | None = last_emailed
 
     @classmethod
     def load(cls, path: Path) -> "Store":
@@ -66,7 +74,9 @@ class Store:
             payload = json.loads(document)
         except json.JSONDecodeError as exc:
             raise StateError(f"State file {path} is not valid JSON: {exc}") from exc
-        return cls(_parse_jobs(payload, path))
+        if not isinstance(payload, dict):
+            raise StateError(f"State file {path} must hold a JSON object")
+        return cls(_parse_jobs(payload, path), _parse_last_emailed(payload, path))
 
     def diff(self, jobs: Sequence[Job]) -> Diff:
         """Split `jobs` into never-seen postings and postings with a new application URL."""
@@ -95,22 +105,34 @@ class Store:
     def save(self, path: Path) -> None:
         """Write state with sorted keys and a trailing newline, for stable git diffs."""
         path.parent.mkdir(parents=True, exist_ok=True)
-        payload = {
+        payload: dict[str, object] = {
             VERSION_FIELD: STATE_VERSION,
             JOBS_FIELD: {key: asdict(seen) for key, seen in self._jobs.items()},
         }
+        if self.last_emailed is not None:
+            payload[LAST_EMAILED_FIELD] = self.last_emailed.isoformat()
         document = json.dumps(payload, indent=JSON_INDENT, sort_keys=True)
         path.write_text(f"{document}\n", encoding="utf-8")
         logger.info("Saved %d tracked postings to %s", len(self._jobs), path)
 
 
-def _parse_jobs(payload: object, path: Path) -> dict[str, SeenJob]:
-    if not isinstance(payload, dict):
-        raise StateError(f"State file {path} must hold a JSON object")
+def _parse_jobs(payload: dict[str, object], path: Path) -> dict[str, SeenJob]:
     entries = payload.get(JOBS_FIELD, {})
     if not isinstance(entries, dict):
         raise StateError(f"State file {path} field {JOBS_FIELD!r} must hold a JSON object")
     return {key: _parse_seen_job(key, entry, path) for key, entry in entries.items()}
+
+
+def _parse_last_emailed(payload: dict[str, object], path: Path) -> date | None:
+    raw: object = payload.get(LAST_EMAILED_FIELD)
+    if raw is None:
+        return None
+    try:
+        return date.fromisoformat(str(raw))
+    except ValueError as exc:
+        raise StateError(
+            f"State file {path} field {LAST_EMAILED_FIELD!r} must be an ISO date"
+        ) from exc
 
 
 def _parse_seen_job(key: str, entry: object, path: Path) -> SeenJob:

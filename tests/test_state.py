@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from radar.models import Job, Platform, Source
-from radar.state import JOBS_FIELD, STATE_VERSION, VERSION_FIELD, StateError, Store
+from radar.state import JOBS_FIELD, LAST_EMAILED_FIELD, STATE_VERSION, VERSION_FIELD, StateError, Store
 
 FOUND_AT = date(2026, 7, 27)
 
@@ -168,5 +168,12 @@ def test_entry_missing_fields_raises_state_error(tmp_path: Path) -> None:
         json.dumps({VERSION_FIELD: STATE_VERSION, JOBS_FIELD: {"abc": {"role": "x"}}}),
         encoding="utf-8",
     )
+    with pytest.raises(StateError):
+        Store.load(path)
+
+
+def test_load_rejects_a_malformed_last_emailed_date(tmp_path: Path) -> None:
+    path = tmp_path / "state.json"
+    path.write_text(json.dumps({JOBS_FIELD: {}, LAST_EMAILED_FIELD: "soon"}), encoding="utf-8")
     with pytest.raises(StateError):
         Store.load(path)

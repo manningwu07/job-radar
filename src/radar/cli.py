@@ -6,7 +6,7 @@ import os
 import smtplib
 import sys
 from collections.abc import Mapping, Sequence
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from enum import IntEnum
 from pathlib import Path
 from typing import NamedTuple
@@ -24,6 +24,8 @@ logger = logging.getLogger(__name__)
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
 DEFAULT_STATE_PATH = Path("data/state-fall-2027.json")
+HEARTBEAT_INTERVAL = timedelta(days=7)
+HEARTBEAT_BODY = "Still running. No new jobs in this scan."
 LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 
 ENV_SHEET_ID = "JOB_RADAR_SHEET_ID"
@@ -74,11 +76,12 @@ def _missing_env(names: tuple[str, ...]) -> list[str]:
     return [name for name in names if not os.environ.get(name)]
 
 
-def _send_email_best_effort(digest: str) -> None:
+def _send_email_best_effort(digest: str) -> bool:
+    """Return whether the email was delivered; a delivery failure is logged, not raised."""
     missing = _missing_env(EMAIL_ENV_VARS)
     if missing:
         logger.warning("Skipping email, unset variables: %s", ", ".join(missing))
-        return
+        return False
     try:
         send_email(
             digest,
@@ -88,6 +91,8 @@ def _send_email_best_effort(digest: str) -> None:
         )
     except (smtplib.SMTPException, OSError):
         logger.exception("Email delivery failed, continuing without it")
+        return False
+    return True
 
 
 def _reconcile_with_sheet(jobs: Sequence[Job], rows: Mapping[str, int]) -> AppendPlan:
@@ -103,8 +108,17 @@ def _reconcile_with_sheet(jobs: Sequence[Job], rows: Mapping[str, int]) -> Appen
     return AppendPlan(to_append=to_append, already_present=already_present)
 
 
+def _email_body(digest: str, has_news: bool, last_emailed: date | None, today: date) -> str | None:
+    """Return the email this run owes, or None for a quiet run inside the heartbeat interval."""
+    if has_news:
+        return digest
+    if last_emailed is None or today - last_emailed >= HEARTBEAT_INTERVAL:
+        return HEARTBEAT_BODY
+    return None
+
+
 def _publish(
-    diff: Diff, ranked_jobs: list[Job], store: Store, state_path: Path
+    diff: Diff, ranked_jobs: list[Job], store: Store, state_path: Path, today: date
 ) -> ExitCode:
     try:
         sheet: JobSheet = JobSheet.open(
@@ -126,12 +140,16 @@ def _publish(
     write_step_summary(digest)
     print(digest)
     # Three runs a day means three digests a day, and most of them find nothing. Only a
-    # run with something to report earns an email; the step summary still records every
-    # run, so a quiet run is visible in Actions without landing in the inbox.
-    if plan.to_append or updated:
-        _send_email_best_effort(digest)
-    else:
+    # run with something to report earns an email, plus a weekly heartbeat so that a quiet
+    # search never looks like a broken one. An undelivered email is not recorded, so a
+    # heartbeat is retried on the next run.
+    body: str | None = _email_body(
+        digest, bool(plan.to_append or updated), store.last_emailed, today
+    )
+    if body is None:
         logger.info("No new postings and no changed URLs, skipping the email")
+    elif _send_email_best_effort(body):
+        store.last_emailed = today
     store.record(ranked_jobs)
     store.save(state_path)
     return ExitCode.OK
@@ -162,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         print(render_digest(diff.new, len(diff.changed)))
         return ExitCode.OK
-    return _publish(diff, ranked_jobs, store, args.state)
+    return _publish(diff, ranked_jobs, store, args.state, found_at)
 
 
 if __name__ == "__main__":

@@ -57,6 +57,8 @@ Set these GitHub Actions secrets:
 
 Missing email settings skip email but do not block the scan or sheet update.
 
+A scan emails you when it finds new jobs or changed application URLs. After 7 days without an email it sends a short "still running" note. A failed run emails a link to its logs.
+
 ## Sheet columns
 
 | Column | Value |
@@ -89,8 +91,9 @@ title does not need to contain `intern`, `internship`, or `co-op`. It must:
 - match software engineering, machine learning, infrastructure, distributed systems, platform, robotics software, or research engineering;
 - target undergraduate candidates or leave degree level unstated;
 - include a US location, remote eligibility, or an unqualified location;
-- state Fall 2027 in the feed's term labels, the title, or the apply URL, and name no other term in the title or URL;
-- be no more than 30 days old when a posting date exists.
+- state Fall 2027 in the feed's term labels, the title, or the apply URL, and name no other term in the title or URL.
+
+Posting age does not matter: the feed marks closed listings inactive, and the sheet prevents repeats.
 
 The filter also reads the feed's term years and degree requirements. A generic title cannot hide a missing Fall 2027 term or a graduate-only requirement. Unlabeled postings are excluded, since the feed leaves most Summer postings unlabeled.
 
@@ -108,7 +111,7 @@ The Summer 2027 search ended on December 16, 2026. Its rows stay in the archived
 
 The identity key is normalized company plus normalized role. Location and URL do not affect identity, which merges multi-city copies and lets a moved application update its existing row.
 
-`data/state-fall-2027.json` records seen keys and application URLs. The scheduled workflow commits that file after a successful sheet update. Missing sheet rows are restored without clearing state. Existing rows keep their status.
+`data/state-fall-2027.json` records seen keys, application URLs, and the date of the last email. The scheduled workflow commits that file after a successful sheet update. Missing sheet rows are restored without clearing state. Existing rows keep their status.
 
 ## Commands
 

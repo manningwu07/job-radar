@@ -3,7 +3,7 @@
 import json
 import logging
 from collections.abc import Mapping, Sequence
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -142,7 +142,7 @@ def test_sort_failure_leaves_state_unsaved_for_retry(
     jobs: list[Job] = [make_job()]
     worksheet: UnsortableSheet = UnsortableSheet()
     monkeypatch.setattr(cli, "JobSheet", worksheet)
-    result: ExitCode = _publish(store.diff(jobs), jobs, store, state_path)
+    result: ExitCode = _publish(store.diff(jobs), jobs, store, state_path, FOUND_AT)
     assert result is ExitCode.SHEET_ERROR
     assert worksheet.appended == jobs
     assert not state_path.exists()
@@ -159,7 +159,7 @@ def test_publish_does_not_append_a_job_the_sheet_already_holds(
 
     store = Store()
     ranked = [drifted, genuinely_new]
-    exit_code = _publish(store.diff(ranked), ranked, store, tmp_path / "state.json")
+    exit_code = _publish(store.diff(ranked), ranked, store, tmp_path / "state.json", FOUND_AT)
 
     assert exit_code == ExitCode.OK
     assert sheet.appended == [genuinely_new]
@@ -175,48 +175,86 @@ def test_publish_appends_everything_when_state_and_sheet_agree(
     monkeypatch.setattr(cli, "JobSheet", sheet)
 
     store = Store()
-    exit_code = _publish(store.diff(ranked), ranked, store, tmp_path / "state.json")
+    exit_code = _publish(store.diff(ranked), ranked, store, tmp_path / "state.json", FOUND_AT)
 
     assert exit_code == ExitCode.OK
     assert sheet.appended == ranked
     assert sheet.url_updates == []
 
 
+class FakeMailbox:
+    """Stands in for `_send_email_best_effort` and reports a fixed delivery result."""
+
+    def __init__(self, delivers: bool = True) -> None:
+        self.delivers = delivers
+        self.sent: list[str] = []
+
+    def __call__(self, digest: str) -> bool:
+        self.sent.append(digest)
+        return self.delivers
+
+
+def publish_quiet_run(
+    monkeypatch: pytest.MonkeyPatch,
+    state_path: Path,
+    mailbox: FakeMailbox,
+    last_emailed: date | None,
+) -> date | None:
+    """Publish a run whose only job is already known; return the saved `last_emailed`."""
+    known = make_job()
+    monkeypatch.setattr(cli, "_send_email_best_effort", mailbox)
+    monkeypatch.setattr(cli, "JobSheet", FakeSheet(present=[known]))
+    store = Store(last_emailed=last_emailed)
+    store.record([known])
+    assert _publish(store.diff([known]), [known], store, state_path, FOUND_AT) == ExitCode.OK
+    return Store.load(state_path).last_emailed
+
+
 @pytest.mark.usefixtures("sheet_env")
-def test_publish_emails_only_when_the_run_has_something_to_report(
+def test_quiet_run_within_a_week_of_the_last_email_sends_nothing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Three runs a day must not mean three emails a day."""
-    sent: list[str] = []
-    monkeypatch.setattr(cli, "_send_email_best_effort", sent.append)
-    already_known = make_job()
-    sheet = FakeSheet(present=[already_known])
-    monkeypatch.setattr(cli, "JobSheet", sheet)
+    mailbox = FakeMailbox()
+    recent = FOUND_AT - timedelta(days=6)
+    assert publish_quiet_run(monkeypatch, tmp_path / "state.json", mailbox, recent) == recent
+    assert mailbox.sent == []
 
-    store = Store()
-    store.record([already_known])
-    exit_code = _publish(
-        store.diff([already_known]), [already_known], store, tmp_path / "state.json"
-    )
 
-    assert exit_code == ExitCode.OK
-    assert sheet.appended == []
-    assert sent == []
+@pytest.mark.usefixtures("sheet_env")
+@pytest.mark.parametrize("last_emailed", [None, FOUND_AT - timedelta(days=7)])
+def test_quiet_run_sends_a_heartbeat_when_one_is_due(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, last_emailed: date | None
+) -> None:
+    mailbox = FakeMailbox()
+    saved = publish_quiet_run(monkeypatch, tmp_path / "state.json", mailbox, last_emailed)
+    assert mailbox.sent == [cli.HEARTBEAT_BODY]
+    assert saved == FOUND_AT
+
+
+@pytest.mark.usefixtures("sheet_env")
+def test_undelivered_heartbeat_stays_due(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    due = FOUND_AT - timedelta(days=7)
+    mailbox = FakeMailbox(delivers=False)
+    assert publish_quiet_run(monkeypatch, tmp_path / "state.json", mailbox, due) == due
 
 
 @pytest.mark.usefixtures("sheet_env")
 def test_publish_emails_when_a_new_posting_is_appended(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    sent: list[str] = []
-    monkeypatch.setattr(cli, "_send_email_best_effort", sent.append)
+    mailbox = FakeMailbox()
+    monkeypatch.setattr(cli, "_send_email_best_effort", mailbox)
     monkeypatch.setattr(cli, "JobSheet", FakeSheet())
 
-    store = Store()
+    store = Store(last_emailed=FOUND_AT)
     ranked = [make_job()]
-    _publish(store.diff(ranked), ranked, store, tmp_path / "state.json")
+    _publish(store.diff(ranked), ranked, store, tmp_path / "state.json", FOUND_AT)
 
-    assert len(sent) == 1
+    assert len(mailbox.sent) == 1
+    assert mailbox.sent[0].startswith("Found: 1 new job")
 
 
 @pytest.mark.usefixtures("sheet_env")
@@ -228,7 +266,7 @@ def test_publish_refreshes_the_apply_url_of_a_drifted_row(
     monkeypatch.setattr(cli, "JobSheet", sheet)
 
     store = Store()
-    _publish(store.diff([drifted]), [drifted], store, tmp_path / "state.json")
+    _publish(store.diff([drifted]), [drifted], store, tmp_path / "state.json", FOUND_AT)
 
     assert sheet.appended == []
     assert sheet.url_updates == [drifted]
@@ -246,7 +284,7 @@ def test_publish_suppresses_a_row_whose_sheet_title_differs_only_by_year(
     monkeypatch.setattr(cli, "JobSheet", sheet)
 
     store = Store()
-    _publish(store.diff([this_run]), [this_run], store, tmp_path / "state.json")
+    _publish(store.diff([this_run]), [this_run], store, tmp_path / "state.json", FOUND_AT)
 
     assert sheet.appended == []
     assert sheet.url_updates == [this_run]
@@ -262,7 +300,7 @@ def test_digest_counts_only_the_rows_actually_appended(
 
     store = Store()
     ranked = [drifted, genuinely_new]
-    _publish(store.diff(ranked), ranked, store, tmp_path / "state.json")
+    _publish(store.diff(ranked), ranked, store, tmp_path / "state.json", FOUND_AT)
 
     digest = capsys.readouterr().out
     assert "Found: 1 new job" in digest
@@ -281,7 +319,7 @@ def test_publish_records_the_full_ranked_set_so_drift_self_heals(
 
     store = Store()
     ranked = [drifted, genuinely_new]
-    _publish(store.diff(ranked), ranked, store, state_path)
+    _publish(store.diff(ranked), ranked, store, state_path, FOUND_AT)
 
     healed = Store.load(state_path)
     assert healed.diff(ranked).new == []
@@ -289,7 +327,7 @@ def test_publish_records_the_full_ranked_set_so_drift_self_heals(
 
     second_sheet = FakeSheet(present=[drifted])
     monkeypatch.setattr(cli, "JobSheet", second_sheet)
-    _publish(healed.diff(ranked), ranked, healed, state_path)
+    _publish(healed.diff(ranked), ranked, healed, state_path, FOUND_AT)
     assert second_sheet.appended == [genuinely_new]
     assert second_sheet.url_updates == []
 
@@ -303,7 +341,7 @@ def test_publish_leaves_state_unsaved_when_the_sheet_fails(
 
     store = Store()
     ranked = [make_job()]
-    exit_code = _publish(store.diff(ranked), ranked, store, state_path)
+    exit_code = _publish(store.diff(ranked), ranked, store, state_path, FOUND_AT)
 
     assert exit_code == ExitCode.SHEET_ERROR
     assert not state_path.exists()
