@@ -1,12 +1,97 @@
 {
   "jobs": {
+    "1edf84a0cfcca798": {
+      "apply_url": "https://amazon.jobs/en/jobs/10529525/software-development-engineer-intern-robotics-2027",
+      "company": "Amazon",
+      "first_seen": "2026-12-29",
+      "location": "Seattle, WA; Austin, TX; Nashville, TN",
+      "role": "Software Development Engineer Intern - Robotics"
+    },
+    "3934ca571454bbb8": {
+      "apply_url": "https://globalhr.wd5.myworkdayjobs.com/rec_rtx_ext_gateway/job/US-IA-CEDAR-RAPIDS-182--1100-Cimmie-Ave-Ne--BLDG-182/Software-Engineer-Co-op--Summer-Fall-2027----Onsite_01871347",
+      "company": "RTX",
+      "first_seen": "2026-12-29",
+      "location": "Cedar Rapids, IA",
+      "role": "Software Engineer Co-op"
+    },
+    "510985357d58e091": {
+      "apply_url": "https://amazon.jobs/en/jobs/10535282/hardware-development-engineer-intern-co-op-robotics-2027",
+      "company": "Amazon",
+      "first_seen": "2026-12-29",
+      "location": "North Reading, MA; Westborough, MA",
+      "role": "Hardware Development Engineer Intern Co-op - Robotics"
+    },
+    "51c4eff64003e587": {
+      "apply_url": "https://lifeattiktok.com/search/7672934842451577141",
+      "company": "TikTok",
+      "first_seen": "2026-12-29",
+      "location": "San Jose, CA; Seattle, WA",
+      "role": "Software Engineer Intern - Recommendation Architecture - Feeds Infrastructure"
+    },
+    "78fb9a91e1cfdde4": {
+      "apply_url": "https://jobs.bytedance.com/en/position/7669774721406208261/detail",
+      "company": "ByteDance",
+      "first_seen": "2026-12-29",
+      "location": "San Jose, CA",
+      "role": "Software Engineer Intern - Global Payment - Compliance"
+    },
+    "7dc6efbf7ac668ad": {
+      "apply_url": "https://jobs.lever.co/palantir/09846827-b931-4a9f-bd64-c3bb8860187b/apply",
+      "company": "Palantir",
+      "first_seen": "2026-12-29",
+      "location": "NYC",
+      "role": "Privacy and Civil Liberties Software Engineer Intern"
+    },
     "9174b6d9b3ff31f7": {
       "apply_url": "https://jobs.ashbyhq.com/rivianvw.tech/220a440e-5298-4450-a00d-a4fb6391c1d6/application?embed=true",
       "company": "Rivian and Volkswagen Group",
       "first_seen": "2026-12-19",
       "location": "Palo Alto, CA; Irvine, CA",
       "role": "Software Engineer Intern - Connected Systems"
+    },
+    "9de1f6580c5f8524": {
+      "apply_url": "https://lifeattiktok.com/search/7670839752644233525",
+      "company": "TikTok",
+      "first_seen": "2026-12-29",
+      "location": "Seattle, WA",
+      "role": "Software Engineer Intern - Global E-commerce-Search"
+    },
+    "cf7c47d54db71d03": {
+      "apply_url": "https://lifeattiktok.com/search/7675163472469444917",
+      "company": "TikTok",
+      "first_seen": "2026-12-29",
+      "location": "San Jose, CA",
+      "role": "Software Engineer Intern - Recommendation Infra - Performance Efficiency"
+    },
+    "d2a4267e775f0fc1": {
+      "apply_url": "https://lifeattiktok.com/search/7675129440242010421",
+      "company": "TikTok",
+      "first_seen": "2026-12-29",
+      "location": "San Jose, CA",
+      "role": "Software Engineer Intern - TikTok Search Data Infrastructure"
+    },
+    "ded8e03475ad2de3": {
+      "apply_url": "https://jobs.bytedance.com/en/position/7675345626188335365/detail",
+      "company": "ByteDance",
+      "first_seen": "2026-12-29",
+      "location": "San Jose, CA",
+      "role": "Software Engineer Intern - CIS Knowledge Bank"
+    },
+    "f6ba9312d2382378": {
+      "apply_url": "https://amazon.jobs/en/jobs/10565667/software-development-engineer-intern-aws-database-2027-us",
+      "company": "Amazon",
+      "first_seen": "2026-12-29",
+      "location": "United States",
+      "role": "Software Engineer Intern - AWS Database"
+    },
+    "fb0d450919c86aad": {
+      "apply_url": "https://lifeattiktok.com/search/7675524738811218229",
+      "company": "TikTok",
+      "first_seen": "2026-12-29",
+      "location": "San Jose, CA",
+      "role": "Software Engineer Intern - TikTok Search Architecture"
     }
   },
+  "last_emailed": "2026-12-29",
   "version": 1
 }
